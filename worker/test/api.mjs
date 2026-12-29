@@ -87,6 +87,57 @@ function setup(t) {
 
 const post = {board:'home', title:'大家好', body:'今天第一次来。'};
 
+test('public Home imports keep thread IDs, support new activity and honor original deletions', async t => {
+  const {db,client}=setup(t);
+  db.exec(`DROP TABLE messages;
+    CREATE TABLE messages (id TEXT PRIMARY KEY, parent_id TEXT, author TEXT, title TEXT,
+      body TEXT, delete_hash TEXT, created_at INTEGER, hidden INTEGER DEFAULT 0);`);
+  const script=readFileSync(new URL('../import-home.sql',import.meta.url),'utf8');
+  const [id,reply,hidden,orphan,hiddenReply]=Array.from({length:5},()=>crypto.randomUUID());
+  const insert=db.prepare("INSERT INTO messages VALUES (?,?,'旧昵称',?,'原文','private',1700000000,?)");
+  insert.run(id,null,'原题',0);
+  insert.run(reply,id,null,0);
+  insert.run(hidden,null,'不可见',1);
+  insert.run(orphan,hidden,null,0);
+  insert.run(hiddenReply,id,null,1);
+  db.exec(script);
+  const c=client();
+  const read=async()=>c('threads?board=home&exclude=system','GET',undefined,200,home);
+  const list=await read();
+  assert.equal(list.total,1);
+  const [row]=list.threads;
+  assert.equal(row.id,id);
+  assert.equal(row.createdAt,1700000000);
+  assert.equal(row.authorType,'archive');
+  assert.equal(row.author,'旧昵称');
+  assert.equal(row.title,'原题');
+  assert.equal(row.body,'原文');
+  assert.equal(row.replyCount,1);
+  assert(!JSON.stringify(list).includes('private'));
+  const path='threads/'+id;
+  await c('session','POST',{name:'旧昵称'});
+  assert.equal((await c(path)).thread.mine,false);
+  await c('messages/'+id,'DELETE',undefined,403);
+  await c('messages/'+id+'/like','PUT',{liked:true});
+  await c(path+'/replies','POST',{body:'新回复'},201);
+  db.exec(script);
+  const result=await c(path);
+  assert.equal(result.replies.length,2);
+  assert.equal(result.replies[0].id,reply);
+  assert.equal(result.thread.likeCount,1);
+  assert.equal((await read()).total,1);
+  db.prepare("UPDATE messages SET hidden=1, author='', body='', title=NULL WHERE id=?").run(id);
+  db.prepare("DELETE FROM messages WHERE id=?").run(reply);
+  db.exec(script);
+  assert.equal((await read()).total,0);
+  const redacted=await c(path);
+  assert.equal(redacted.thread.deleted,true);
+  assert.equal(redacted.replies[0].deleted,true);
+  assert.equal(redacted.replies[1].body,'新回复');
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM forum_likes').get().n,0);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM forum_messages WHERE actor LIKE 'home:%' AND (body<>'' OR author<>'' OR title IS NOT NULL)").get().n,0);
+});
+
 test('read-only Home preview, public guides and isolated browser credentials', async t => {
   const {client,db} = setup(t);
   const c = client();

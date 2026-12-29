@@ -157,7 +157,8 @@ async function changeSession(env, jar, auth, body, logout) {
 // Bind the requesting actor to the private flags. Actor and token columns never leave D1.
 const projection = `
   SELECT m.id, m.parent_id AS parentId, m.board, m.title, m.body, m.site, m.url,
-         m.author, m.author_type AS authorType, m.created_at AS createdAt, m.deleted,
+         m.author, CASE WHEN m.actor = 'home:' || m.id THEN 'archive' ELSE m.author_type END AS authorType,
+         m.created_at AS createdAt, m.deleted,
          (m.actor = ? AND m.deleted = 0) AS mine,
          EXISTS (SELECT 1 FROM forum_likes WHERE message_id = m.id AND actor = ?) AS liked,
          (SELECT count(*) FROM forum_likes WHERE message_id = m.id) AS likeCount,

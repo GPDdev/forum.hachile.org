@@ -123,6 +123,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-
 .preview{padding:14px;background:var(--soft);margin-bottom:16px;border-radius:8px;min-height:100px}
 .notice,.error{font-size:13px;margin:10px 0}
 .notice{color:var(--mute)}
+.notice .link{display:inline;margin:0;font-size:inherit}
 #modal{width:min(420px,92vw);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:17px;padding:24px;box-shadow:0 18px 80px #171b4452}
 #modal::backdrop{background:#12173070;backdrop-filter:blur(3px)}
 #modal h2{font-size:20px;overflow-wrap:anywhere}

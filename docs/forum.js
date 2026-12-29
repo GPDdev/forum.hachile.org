@@ -135,7 +135,7 @@ function avatar(m){
 }
 function meta(m,latest=false){
   const time=latest?m.updatedAt||m.createdAt:m.createdAt;
-  const label={system:'站务',unigun:'UniGun',local:'本机'}[m.authorType]||'';
+  const label={system:'站务',unigun:'UniGun',local:'本机',archive:'旧留言'}[m.authorType]||'';
   return `<div class="meta"><b>${esc(m.author)}</b><em>${label}</em>${date(time)}</div>`;
 }
 function tag(id){
@@ -255,6 +255,7 @@ function message(m,root=false){
     ${root?`<div class="row">${tag(m.board)}<span class="site">${esc(m.site)}</span></div><h1>${esc(m.title)}</h1>`:''}
     <div class="row">${avatar(m)}${meta(m)}</div>
     <p class="content">${esc(m.body)}</p>
+    ${m.authorType==='archive'?'<p class="notice">从个人主页迁入。原作者可以用发布时的浏览器<a class="link" href="https://home.hachile.org/#discussion-archive">管理旧留言</a>。</p>':''}
     ${m.url?`<a class="link" href="${esc(m.url)}" target="_blank" rel="nofollow ugc noopener noreferrer">${icon('chain')}${esc(m.url)}</a>`:''}
     <div class="row">${likeButton(m)}${m.mine?`<button class="action danger" data-delete="${m.id}">删除</button>`:''}<span class="spacer"></span>
     ${root?`<button class="action" data-copy>${icon('copy')}复制链接</button>`:''}
@@ -291,7 +292,8 @@ function guide(){
    <p>本机身份凭浏览器 Cookie 识别，最多保留一年。昵称可以重复，请认准站务标记。清除网站数据或换设备后，本机身份无法找回。UniGun 适合跨设备使用，论坛登录最多持续 24 小时。你可以在 UniGun 取消授权，或在这里切回本机身份。两种身份的发帖记录不合并。</p>
    <h2>哪些信息会公开？</h2>
    <p>帖子、回复、发布时的昵称、身份类型、时间及点赞数量均公开。主页留言也可能出现在 <a href="https://home.hachile.org/#discussion">Gunpowder 的主页</a>。友链申请中的网址会公开，请不要写入私人联系方式或带有访问凭证的链接。</p>
-   <p>内容和点赞记录由论坛保存，供展示、管理归属和防止重复点赞。草稿暂存在当前标签页，发布后清除。删除自己的帖子会清除正文、昵称及点赞，保留已有回复的楼层。旧留言仍在个人主页管理。</p>
+   <p>内容和点赞记录由论坛保存，供展示、管理归属和防止重复点赞。草稿暂存在当前标签页，发布后清除。删除自己的帖子会清除正文、昵称及点赞，保留已有回复的楼层。</p>
+   <p>标有「旧留言」的帖子来自原个人主页，可以直接回复和点赞。原作者可以在发布时使用的浏览器中<a href="https://home.hachile.org/#discussion-archive">管理旧留言</a>。从主页删除后，论坛也会同步移除原文。</p>
    <h2>讨论规则</h2><p>尊重不同意见，不发广告、骚扰内容或他人隐私。如需举报或协助删除，请把主题链接发给<a href="https://home.hachile.org/#contact">站长</a>。</p>
   </article></div>`;
 }

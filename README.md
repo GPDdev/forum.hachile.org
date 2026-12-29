@@ -16,7 +16,7 @@ Hachile 站群共用的公开讨论区。访客无需登录即可浏览、搜索
 - 本机身份使用随机 HttpOnly Cookie，最长保留一年。清除浏览器数据会失去该身份。昵称允许重复，删除权限按身份验证。
 - [UniGun](https://github.com/GPDdev/unigun.hachile.org) 授权支持跨设备管理。论坛会话最长 24 小时，每次写入都需要新的单次票据，经 Worker 服务绑定兑换。两种身份各自保留原有内容。
 - 昵称、身份类型、帖子、回复、链接、时间和点赞数对所有人可见。草稿暂存在当前标签页。删除主题会清除作者名称、标题、正文、链接及点赞，保留已有回复。
-- 旧留言仍可从 Home 归档查看。旧删除密钥只留在原浏览器的 Home 域名下。
+- 原个人主页的公开留言以「旧留言」标记出现在主页留言区，保留原昵称、时间和主题编号，可以回复和点赞。原作者可在发布时使用的浏览器中[管理旧留言](https://home.hachile.org/#discussion-archive)。从 Home 删除后，论坛同步清除原文和点赞，保留其他人的回复。
 
 ## 本地运行
 
@@ -51,6 +51,7 @@ node --check docs/sky.js
 - `worker/index.js` 在 forum-api.hachile.org 提供 API。生产环境仅允许论坛源写入，Home 只能读取公开数据。使用绑定参数、内容长度校验和写入限流。
 - `wrangler.jsonc` 配置 D1、限流和 UniGun 的 `ForumLogin` 服务入口。论坛使用现有 home-discussions 库中的 `forum_` 前缀表和独立的 `forum_migrations` 迁移记录。不要重建共享数据库。
 - `worker/migrations/` 中第一个迁移建表，第二个迁移添加四篇带有站务标记的分区指南。自建实例请替换域名、数据库绑定和 UniGun 服务，先验证本地迁移。
+- `worker/import-home.sql` 仅用于与 Home 共享数据库的部署。先核对旧表结构和 ID 冲突，再用 Wrangler D1 在库内执行此脚本。它跳过隐藏内容和已存在的记录，安装删除同步触发器，不复制删除凭据。独立部署无需执行。
 
 维护者登录 Wrangler 并核对目标账户，按需执行以下命令。
 
