@@ -215,6 +215,44 @@ test('local ownership, limits, pagination, likes and redacted tombstones', async
   await a(thread+'/replies','POST',{body:'无效'},404);
 });
 
+for (const type of ['local','unigun']) {
+  test(type + ' authors can delete old threads with replies, even after changing names', async t => {
+    const {client, db, ticket}=setup(t);
+    const author=client(), other=client();
+    const credentials=(id,name='同名')=>type==='unigun'?{ticket:ticket(id,name)}:{};
+    const login=(user,id,name='同名')=>user('session','POST',{name,...credentials(id,name)});
+    await login(author,'author');
+    await login(other,'other');
+    const {id}=await author('threads','POST',{...post,...credentials('author')},201);
+    db.prepare('UPDATE forum_messages SET created_at=1700000000 WHERE id=?').run(id);
+    const thread='threads/'+id, message='messages/'+id;
+    const {id:reply}=await other(thread+'/replies','POST',{body:'保留这条回复',...credentials('other')},201);
+    assert.equal((await other('threads?mine=1')).total,0);
+    assert.equal((await other(thread)).thread.mine,false);
+    await other(message,'DELETE',credentials('other'),403);
+
+    const returning=type==='unigun'?client():author;
+    if(type==='unigun'){
+      db.exec("UPDATE forum_sessions SET expires=0 WHERE type='unigun'");
+      await author(message,'DELETE',{},401);
+    }
+    await login(returning,'author','新昵称');
+    const {threads}=await returning('threads?mine=1');
+    assert.equal(threads[0].id,id);
+    assert.equal(threads[0].mine,true);
+    assert.equal(threads[0].replyCount,1);
+    await returning('messages/'+reply,'DELETE',credentials('author'),403);
+    await returning(message,'DELETE',credentials('author'));
+    assert.equal((await returning('threads?mine=1')).total,0);
+    const detail=await returning(thread);
+    assert.equal(detail.thread.deleted,true);
+    assert.equal(detail.replies[0].body,'保留这条回复');
+    await login(other,'other');
+    await other('messages/'+reply,'DELETE',credentials('other'));
+    assert.equal((await returning(thread)).replies[0].deleted,true);
+  });
+}
+
 test('UniGun requires a new ticket for each write and restores the prior local identity', async t => {
   const {client,ticket,db}=setup(t);
   const a=client(), b=client();

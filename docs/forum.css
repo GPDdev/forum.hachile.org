@@ -149,6 +149,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-
  .topic{grid-template-columns:33px minmax(0,1fr);gap:10px;padding:16px 13px}.avatar{width:33px;height:33px;font-size:15px}
  .topic-title{font-size:16px}.topic-copy{font-size:13px}.meta{font-size:12px;gap:6px}.meta time{font-size:11px}
  .topic .row{gap:6px;margin-top:10px}.topic .label{display:none}
+ .action[data-delete]{min-height:36px;min-width:38px;justify-content:center}
  .tabs{padding:0 14px;font-size:14px;height:50px;gap:20px}
  .post,.compose,.guide,.reply-form{padding:17px 15px}.post h1,.guide h1,.compose h1{font-size:20px}
  .titlebar,.breadcrumb{padding:13px 15px}

@@ -142,13 +142,18 @@ function tag(id){
   return `<a href="#/board/${id}" class="tag" data-board="${id}">${icon(boards[id][1])}${boards[id][0]}</a>`;
 }
 const likeButton=m=>`<button class="action" data-like="${m.id}" aria-pressed="${m.liked}" aria-label="${m.liked?'取消点赞':'点赞'}">${icon('heart')}<span>${m.likeCount}</span></button>`;
+function deleteButton(m){
+  if(!m.mine||m.deleted)return '';
+  const label=m.parentId?'删除回复':'删除主题《'+m.title+'》';
+  return `<button class="action danger" data-delete="${m.id}" aria-label="${esc(label)}">删除</button>`;
+}
 function topic(m){
   const url='#/thread/'+m.id;
   return `<article class="topic">${avatar(m)}<div>${meta(m,true)}
    <a class="topic-title" href="${url}">${esc(m.title)}</a>
    <a class="topic-copy" href="${url}">${esc(m.body)}</a>
    <div class="row">${tag(m.board)}${m.site?`<span class="label">${esc(m.site)}</span>`:''}
-   <span class="spacer"></span>${likeButton(m)}<a class="action" href="${url}" aria-label="${m.replyCount} 条回复">${icon('reply')}${m.replyCount}</a></div>
+   <span class="spacer"></span>${likeButton(m)}<a class="action" href="${url}" aria-label="${m.replyCount} 条回复">${icon('reply')}${m.replyCount}</a>${deleteButton(m)}</div>
    </div></article>`;
 }
 function nav(current){
@@ -255,9 +260,9 @@ function message(m,root=false){
     ${root?`<div class="row">${tag(m.board)}<span class="site">${esc(m.site)}</span></div><h1>${esc(m.title)}</h1>`:''}
     <div class="row">${avatar(m)}${meta(m)}</div>
     <p class="content">${esc(m.body)}</p>
-    ${m.authorType==='archive'?'<p class="notice">从个人主页迁入。原作者可以用发布时的浏览器<a class="link" href="https://home.hachile.org/#discussion-archive">管理旧留言</a>。</p>':''}
+    ${m.authorType==='archive'?'<p class="notice">从个人主页迁入。原作者可以用发布时的浏览器打开<a class="link" href="https://home.hachile.org/#discussion-archive">管理我的留言</a>，随时删除原文。</p>':''}
     ${m.url?`<a class="link" href="${esc(m.url)}" target="_blank" rel="nofollow ugc noopener noreferrer">${icon('chain')}${esc(m.url)}</a>`:''}
-    <div class="row">${likeButton(m)}${m.mine?`<button class="action danger" data-delete="${m.id}">删除</button>`:''}<span class="spacer"></span>
+    <div class="row">${likeButton(m)}${deleteButton(m)}<span class="spacer"></span>
     ${root?`<button class="action" data-copy>${icon('copy')}复制链接</button>`:''}
     <button class="action" data-reply="${m.id}">${icon('reply')}回复</button></div>
     </article>`;
@@ -289,11 +294,12 @@ function guide(){
    <h2>发在哪里？</h2>
    ${Object.entries(boards).map(([id,[name,,text]])=>`<p><a href="#/board/${id}">${name}</a>　${text}</p>`).join('')}
    <h2>怎样管理自己的内容？</h2>
+   <p>用发帖时的身份打开<a href="#/mine">我的帖子</a>，在主题旁点「删除」并确认。也可以直接在列表和帖子详情中删除自己的主题，在回复下方删除自己的回复。没有删除时限，即使已经有人回复也能删除原帖。</p>
    <p>本机身份凭浏览器 Cookie 识别，最多保留一年。昵称可以重复，请认准站务标记。清除网站数据或换设备后，本机身份无法找回。UniGun 适合跨设备使用，论坛登录最多持续 24 小时。你可以在 UniGun 取消授权，或在这里切回本机身份。两种身份的发帖记录不合并。</p>
    <h2>哪些信息会公开？</h2>
    <p>帖子、回复、发布时的昵称、身份类型、时间及点赞数量均公开。主页留言也可能出现在 <a href="https://home.hachile.org/#discussion">Gunpowder 的主页</a>。友链申请中的网址会公开，请不要写入私人联系方式或带有访问凭证的链接。</p>
    <p>内容和点赞记录由论坛保存，供展示、管理归属和防止重复点赞。草稿暂存在当前标签页，发布后清除。删除自己的帖子会清除正文、昵称及点赞，保留已有回复的楼层。</p>
-   <p>标有「旧留言」的帖子来自原个人主页，可以直接回复和点赞。原作者可以在发布时使用的浏览器中<a href="https://home.hachile.org/#discussion-archive">管理旧留言</a>。从主页删除后，论坛也会同步移除原文。</p>
+   <p>标有「旧留言」的帖子来自原个人主页，可以直接回复和点赞。原作者可用发布时的浏览器打开<a href="https://home.hachile.org/#discussion-archive">管理我的留言</a>。从主页删除后，论坛也会同步移除原文。</p>
    <h2>讨论规则</h2><p>尊重不同意见，不发广告、骚扰内容或他人隐私。如需举报或协助删除，请把主题链接发给<a href="https://home.hachile.org/#contact">站长</a>。</p>
   </article></div>`;
 }
@@ -314,13 +320,19 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')$('.mast').classList.remove('expanded');
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.mast'))$('.mast').classList.remove('expanded');});
-function confirmDelete(id){
-  pop('确定删除？','<p>这会清除你发布的文字和收到的点赞。其他人的已有回复会保留。删除后无法恢复。</p><div class="row"><button data-cancel>取消</button><button class="danger spacer" data-confirm>确认删除</button></div>');
+function confirmDelete(button){
+  const id=button.dataset.delete;
+  const title=button.closest('article').querySelector('.topic-title,h1')?.textContent;
+  const prompt=title?'确定删除主题《'+title+'》？':'确定删除这条回复？';
+  pop(prompt,'<p>删除后，原文、署名和收到的点赞将被清除，无法恢复。已有的其他回复会保留。</p><div class="row"><button data-cancel>取消</button><button class="danger spacer" data-confirm>确认删除</button></div>');
   modal.querySelector('[data-cancel]').onclick=()=>modal.close();
   modal.querySelector('[data-confirm]').onclick=async e=>{
     const btn=e.currentTarget;btn.disabled=true;
     try{await write('/messages/'+id,'DELETE',{});modal.close();await render(false);notify('已删除');}
-    catch(e){modal.querySelector('.error').textContent=errorText(e);}
+    catch(e){
+      if(['unauthorized','unigun_required'].includes(e.message))login('请重新登录发帖时的身份，再确认删除。');
+      else modal.querySelector('.error').textContent=errorText(e);
+    }
     finally{btn.disabled=false;}
   };
 }
@@ -330,7 +342,7 @@ feed.addEventListener('click',async e=>{
   const d=b.dataset;
   if('login' in d)login();
   if('refresh' in d)render(false);
-  if('delete' in d)confirmDelete(d.delete);
+  if('delete' in d)confirmDelete(b);
   if('copy' in d){
     try{await navigator.clipboard.writeText(location.href);notify('已复制主题链接');}
     catch{pop('复制链接',`<input readonly value="${esc(location.href)}">`);modal.querySelector('input').select();}
@@ -394,6 +406,12 @@ async function render(scroll=true){
       if(params.get('page'))filters.set('offset',String((Number(params.get('page'))-1)*20));
       const data=await request('/threads?'+filters);
       if(seq!==requestId)return;
+      if(!data.threads.length && Number(params.get('page'))>1){
+        const last=Math.max(1,Math.ceil(data.total/20));
+        params.set('page',String(last));
+        location.replace('#/'+path+'?'+params);
+        return;
+      }
       counts=data.counts;nav(mine?null:board);
       listing(data,{board,params,mine,path});
     }
