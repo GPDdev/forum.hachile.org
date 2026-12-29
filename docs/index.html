@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Hachile 论坛。给 Gunpowder 留言、申请友链、反馈站点问题，或加入自由讨论。">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Hachile Forum</title>
+  <link rel="canonical" href="https://forum.hachile.org/">
+  <script src="./boot.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./forum.css">
+</head>
+<body>
+  <a class="skip" href="#feed">跳到主题</a>
+  <header class="mast"><div class="shell">
+    <a class="brand" href="#/"><img src="./mark.svg" width="36" height="36" alt=""><b>Hachile <span>Forum</span></b></a>
+    <form id="search" role="search"><i data-icon="search"></i><input type="search" aria-label="搜索帖子" maxlength="100" placeholder="搜索标题、内容或作者"><kbd>/</kbd></form>
+    <button class="round" id="open-search" aria-label="搜索帖子"><i data-icon="search"></i></button>
+    <button class="round" id="theme" aria-label="切换明暗主题"></button>
+    <button id="account" class="quiet">登录</button>
+  </div></header>
+  <main class="shell">
+    <div class="hero">
+      <canvas aria-hidden="true" width="800" height="128"></canvas>
+      <div class="headline"><h1>Hachile 论坛</h1><p>给 Gunpowder 留言，或和大家聊聊新鲜事。</p></div>
+    </div>
+    <div class="layout">
+      <aside class="left">
+        <a class="primary new" href="#/new/chat"><i data-icon="plus"></i>发布主题</a>
+        <nav aria-label="讨论分区" class="sections" id="boards"></nav>
+        <nav class="personal" aria-label="个人"><a id="mine" href="#/mine"><i data-icon="person"></i>我的帖子</a><a href="#/guide"><i data-icon="book"></i>社区指南</a></nav>
+      </aside>
+      <section id="feed" tabindex="-1" aria-label="论坛主题"><div class="panel loading" role="status">正在读取主题…</div></section>
+      <aside class="right">
+        <section class="panel about">
+          <div class="bot"><svg viewBox="0 0 50 42" aria-hidden="true"><path fill="#4f55d4" d="M22 3h6v6h-6zM24 8h2v5h-2zM4 19h42v14H4z"/><path fill="#b6c6ff" d="M11 11h28v4h4v20h-5v4H12v-4H7V15h4z"/><path fill="white" d="M13 12h24v3h4v18h-4v3H13v-3H9V15h4z"/><rect x="12" y="16" width="26" height="16" rx="6" fill="#21285f"/><path fill="#64fcd7" d="M18 20h3v6h-3zM29 20h3v6h-3zM23 27h4v2h-4z"/></svg><h2>社区公告</h2></div>
+          <p>这里的帖子和回复都公开可见。请友善交流，发布前记得隐去个人信息。</p>
+          <a href="#/guide">阅读社区指南</a>
+        </section>
+        <section class="panel links"><h2>站点直达</h2>
+          <a href="https://home.hachile.org/"><i data-icon="house"></i>个人主页</a>
+          <a href="https://friends.hachile.org/"><i data-icon="heart"></i>友人簿</a>
+          <a href="https://site.hachile.org/"><i data-icon="grid"></i>站点索引</a>
+          <a href="https://status.hachile.org/"><i data-icon="pulse"></i>运行状态</a>
+        </section>
+        <small>© 2026 GPDdev</small>
+      </aside>
+    </div>
+  </main>
+  <dialog id="modal"></dialog><div role="status" id="toast" hidden></div>
+  <noscript>请启用 JavaScript 浏览主题和参与讨论。</noscript>
+  <script type="module" src="./forum.js"></script>
+</body></html>

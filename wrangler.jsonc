@@ -1,0 +1,39 @@
+{
+  "name": "hachile-forum-api",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "forum-api.hachile.org",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "home-discussions",
+      "database_id": "3d395597-bf2f-4b11-98b6-6c09c255b7a0",
+      "migrations_dir": "worker/migrations",
+      "migrations_table": "forum_migrations"
+    }
+  ],
+  "services": [
+    {
+      "binding": "UNIGUN",
+      "service": "unigun-portal",
+      "entrypoint": "ForumLogin"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "WRITE_LIMIT",
+      "namespace_id": "7131259",
+      "simple": {
+        "limit": 40,
+        "period": 60
+      }
+    }
+  ]
+}

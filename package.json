@@ -1,0 +1,19 @@
+{
+  "name": "hachile-forum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "db:local": "wrangler d1 migrations apply home-discussions --local",
+    "api": "wrangler dev --local --port 18806 --ip 127.0.0.1 --var LOCAL:yes --no-infer-origin-from-routes --compatibility-date 2026-11-30",
+    "test": "node --test worker/test*/*.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.168.0"
+  }
+}
